@@ -11,7 +11,6 @@ A `null` value implies deleting the entry.
 
 ## File
 
-## Bolder
 A file of arbitrary length.  The REST API supports the following operations on existing files:
 * `GET`
 * `PATCH` (byte range specified in header)
