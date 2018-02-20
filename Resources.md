@@ -8,15 +8,6 @@ The type of an resource cannot be changed once the resource is created.  This is
 ## Account Object
 Points to a Simple Directory (the account root), also has a Public Key.  Note that the Account Object is typically owned by the root user, allowing them to change the public key for an account.
 
-## Simple Directory
-A mapping of UTF-8 strings to ObjectsIds.  Each key is limited to 255 bytes, and the object id must correspond to an object that actually exists.  Users should not rely on a specific ordering of the key, value pairs.  They keys must not contain the `/` character or `\x00`.  The specific values `.` and `..` are reserved.  
-
-A SimpleDirectory resource supports the following operations via the REST API:
-* `GET` returns the String to ObjectId mapping as a JSON.
-* `PATCH` JSON Object mapping strings to ObjectIds or `null`.  
-A `null` value implies deleting the entry.
-* `DELETE` on sub-object is equivalent to `PATCH`ing the directory with an entry of `null`.
-* `PUT` operation on a sub entry will first create the sub entity and then add/replace it in the directory, in one transaction.  Note that a `PUT` operation applied to a directory itself replaces the directory with a new Object (and ObjectId) rather than changing it.
 
 ## Pebble
 Object type that's a byte string up to 4k in length.  Supports the following operations:
