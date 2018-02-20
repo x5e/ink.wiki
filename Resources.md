@@ -39,4 +39,4 @@ A mapping of String keys to JSON values.  REST API supports the following operat
 A set of other resources.  Supports adding a resource by ID or removing it by ID.  Both operations are idempotent.
 
 ## List
-An ordered list of references to other resources.  Supports `append` (at end), `insert` (before first occurrence of specific object id, or at end if not present), `remove` first occurrence of Object Id, and `pop` (remove last object id, if list is non-empty).
+An ordered list of references to other resources.  Supports `push` (at end), pop (at end), shift (remove from beginning), `unshift` (add object id to beginning), `insert` (before first occurrence of specific object id, or at end if not present), `remove` first occurrence of Object Id, and `clear` (remove all items).
