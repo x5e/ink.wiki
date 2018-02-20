@@ -1,4 +1,4 @@
-## Account Object
+## Account
 
 ## Stream
 
