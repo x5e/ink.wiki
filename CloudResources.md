@@ -2,4 +2,6 @@
 
 ## Stream
 
+## Queue
+
 ## Topic
