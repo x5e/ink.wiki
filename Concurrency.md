@@ -21,11 +21,13 @@ In prospective mode, the client sees each resource with all known transactions a
 
 In confirmed mode, reads on a resource with un-sequenced transactions block until the transactions are sequenced with respect to that resource.  Reads to on a resource where a sequence number for a transaction has been assigned will return, even if that same transaction is un-sequenced with respect to a different resource.
 
-In locking mode, a node must obtain a lock on each resource the clients wants to read-from or write-to.  The node obtains the lock from the controlling shard.  After the lock is obtained, the node ensures that it has all of the sequenced transactions for the resource.  That shard may not sequence any transaction on a resource for which a lock has been obtained, except for a transaction from the locker.  The shard may still forward un-sequenced transactions to other nodes.  Also, transactions received by a shard after a resource has been locked will always be applied (sequenced) after that lock is released.  
+Any resource can be locked.  To obtain a lock, the gateway requests a lock from the controlling shard, specifying a maximum time to wait if the resource is already locked.  After the lock is obtained, the gateway ensures that it has all of the sequenced transactions for the resource.  The lock is only good as long as the gateway remains connected (as evidenced by heartbeats).  A shard may not sequence any transaction on a resource for which a lock has been obtained, except for a transaction from the locker.  The shard may still forward un-sequenced transactions to other nodes.  
+
+Transactions received by a shard after a resource has been locked will always be applied (sequenced) after that lock is released, before any new locks are granted.
 
 A resource can be marked as "locking-required", which prevents clients from writing to the resource outside of a locking transaction.  A resource can't be created with both the immutable flag and the locking-required flag.
 
-A deadlock condition can occur during a locking-required transaction.  This is possible even when a single transaction runs in locking mode: 
+The locking capability introduces the risk of deadlock.  This is possible in read-confirmed mode when only a single transaction is in progress: 
 > N locks A, then later B, only to discover that B has sequenced transactions that haven’t been sequenced on A.  N cannot allow reads from A without those new transactions applied, but A cannot sequence new transactions. 
 
 Because of the possibility of deadlocks, a locking transaction may be aborted or killed. I such a case the gateway node notifies the client to allow the client to restart the transaction if desired. 
