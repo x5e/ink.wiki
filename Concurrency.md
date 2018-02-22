@@ -31,3 +31,17 @@ The locking capability introduces the risk of deadlock.  This is possible in rea
 > N locks A, then later B, only to discover that B has sequenced transactions that haven’t been sequenced on A.  N cannot allow reads from A without those new transactions applied, but A cannot sequence new transactions. 
 
 Because of the possibility of deadlocks, a locking transaction may be aborted or killed. I such a case the gateway node notifies the client to allow the client to restart the transaction if desired. 
+
+## Checkpoints
+
+The network can be configured to perform a checkpoint on regular intervals, or based on a command sent to a gateway node.  These checkpoints roughly correspond to the behavior of a [Memory Barrier](https://en.wikipedia.org/wiki/Memory_barrier).
+
+Each node enters the checkpoint when either a scheduled checkpoint starts or it receives a message from a client or another node instructing it to enter the checkpoint.  Thereafter, it may not receive new transactions from outside the network until the checkpoint has ended.
+
+Checkpoint processing requires two stages.  In the first step the network must insure that each transaction received prior to the checkpoint has been transmitted to all shards which control resources touched by the transaction.  In the second step, each shard must insure all transactions it's received for each resource it controls has been sequenced.  If an open lock would prevent the sequencing of a received transaction, that lock is broken.
+
+Once the checkpoint has completed, all shards compute a hash tree of the state of resources they control.  The network combines the hashes to generate a global hash of the resources in the system.  The network distributes this hash to all nodes of the system as part of finalizing the checkpoint.  After the checkpoint, one can safely assume that all transactions received before the checkpoint completed before it, while all transactions received after logically happen afterwards.  The global hashes ensure that a global backup/restore is possible, verifiable, and that the history can't be tampered with.
+
+## Transaction Squashing
+
+The presence of checkpoints allows "Transaction Squashing".  Essentially, all of the transactions between two checkpoints can be combined into a single transaction that takes the state of resources from the first transaction to the state of them after the second.  These squashed transactions may be of value for backup/restore, and also when the operator doesn't want the full detailed history of all resources kept (e.g. log rotation).
