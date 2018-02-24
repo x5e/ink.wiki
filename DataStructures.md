@@ -1,6 +1,6 @@
 
-## JSONC
-Essentially a String with the limitation that it be valid JSON in conoical form (sorted keys, no spaces, etc.).  Like a String only supports the replace content operation (if not immutable).
+## JSON
+Essentially a String with the limitation that it be valid JSON.  Like a String only supports the replace content operation (if not immutable).
 
 ## Document
 A mapping of String keys to JSON values.  REST API supports the following operations:
