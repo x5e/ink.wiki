@@ -1,3 +1,7 @@
+## Philosophy
+
+Whereas a traditional database thinks of transactions as a set of changes to resources, Ink treats each transaction more like an observation or bit of information. Each transaction can be thought of as an immutable statement, and the the resources that it intends to effect act as hearers of that statement.  The tradeoff for guaranteeing that transactions will always be accepted is that Ink cannot guarantee that the impact of the transaction's change-set will be as the author intended.
+
 ## Definitions
 
 A "node" is an instance of the datase software.  A “network” is composed of one or more nodes.
